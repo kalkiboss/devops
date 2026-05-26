@@ -63,3 +63,7 @@ export function addTask(tasks, title) {
   const newTask = createTask(title);
   return [...tasks, newTask];
 }
+
+export function sortTasks(tasks) {
+    return [...tasks].sort((a,b) => Number(a.completed) - Number(b.completed));
+}
