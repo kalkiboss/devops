@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
     removeTask, filterTasks, countTasks, countCompleted, countPending,
-    createTask, validatePriority, filterByPriority, addTask, isDuplicate, sortTasks
+    createTask, validatePriority, filterByPriority, addTask, isDuplicate, sortTasks, searchTasks
 } from '../src/taskManager.js';
 
 describe('removeTask', () => {
@@ -163,23 +163,45 @@ describe('Exercício 5 - Impedir Tarefas Duplicadas', () => {
 });
 
 describe('Exercício 6 - Ordenar Tarefas', () => {
-  it('deve retornar pendentes antes de concluídas e manter a imutabilidade', () => {
+    it('deve retornar pendentes antes de concluídas e manter a imutabilidade', () => {
+        const mockTasks = [
+            { id: 1, title: 'Tarefa A', completed: true },
+            { id: 2, title: 'Tarefa B', completed: false },
+            { id: 3, title: 'Tarefa C', completed: false },
+        ];
+
+        const result = sortTasks(mockTasks);
+
+        expect(result).toHaveLength(3);
+        expect(result[0].title).toBe('Tarefa B');
+        expect(result[1].title).toBe('Tarefa C');
+        expect(result[2].title).toBe('Tarefa A');
+        expect(result).not.toBe(mockTasks);
+    });
+
+    it('deve retornar array vazio ao tentar ordenar lista vazia', () => {
+        expect(sortTasks([])).toHaveLength(0);
+    });
+});
+describe('Exercício 7 - Busca por Texto', () => {
     const mockTasks = [
-      { id: 1, title: 'Tarefa A', completed: true },
-      { id: 2, title: 'Tarefa B', completed: false },
-      { id: 3, title: 'Tarefa C', completed: false },
+        { id: 1, title: 'Estudar Vitest', completed: false },
+        { id: 2, title: 'Correr na Asa Norte', completed: false },
+        { id: 3, title: 'Testar aplicação', completed: true },
     ];
 
-    const result = sortTasks(mockTasks);
+    it('deve encontrar as tarefas correspondentes ignorando letras maiúsculas/minúsculas', () => {
+        const result = searchTasks(mockTasks, 'EST');
+        expect(result).toHaveLength(2);
+    });
 
-    expect(result).toHaveLength(3);
-    expect(result[0].title).toBe('Tarefa B'); 
-    expect(result[1].title).toBe('Tarefa C'); 
-    expect(result[2].title).toBe('Tarefa A'); 
-    expect(result).not.toBe(mockTasks);
-  });
+    it('deve retornar array vazio se nenhuma tarefa contiver a query', () => {
+        const result = searchTasks(mockTasks, 'pirenopolis');
+        expect(result).toHaveLength(0);
+    });
 
-  it('deve retornar array vazio ao tentar ordenar lista vazia', () => {
-    expect(sortTasks([])).toHaveLength(0);
-  });
+    it('deve retornar todas as tarefas se a query for uma string vazia', () => {
+        const result = searchTasks(mockTasks, '');
+        expect(result).toHaveLength(3);
+    });
 });
