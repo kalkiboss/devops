@@ -1,0 +1,25 @@
+{
+  "name": "devops",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+  "test": "vitest run",
+  "test:watch": "vitest"
+},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kalkiboss/Devops.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/kalkiboss/Devops/issues"
+  },
+  "homepage": "https://github.com/kalkiboss/Devops#readme",
+  "devDependencies": {
+    "vitest": "^4.1.7"
+  }
+}
