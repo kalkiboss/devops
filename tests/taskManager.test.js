@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
     removeTask, filterTasks, countTasks, countCompleted, countPending,
-    createTask, validatePriority, filterByPriority
+    createTask, validatePriority, filterByPriority, addTask, isDuplicate
 } from '../src/taskManager.js';
 
 describe('removeTask', () => {
@@ -92,47 +92,72 @@ describe('Contagens de Tarefas', () => {
 });
 
 describe('Exercício 4 - Prioridade das Tarefas', () => {
-  describe('createTask com Priority', () => {
-    it('deve criar uma tarefa com a prioridade informada', () => {
-      const task = createTask('Estudar TDD', 'high');
-      expect(task).toHaveProperty('priority', 'high');
+    describe('createTask com Priority', () => {
+        it('deve criar uma tarefa com a prioridade informada', () => {
+            const task = createTask('Estudar TDD', 'high');
+            expect(task).toHaveProperty('priority', 'high');
+        });
+
+        it('deve definir a prioridade como "medium" por padrão se não for informada', () => {
+            const task = createTask('Malhar kettlebell');
+            expect(task).toHaveProperty('priority', 'medium');
+        });
     });
 
-    it('deve definir a prioridade como "medium" por padrão se não for informada', () => {
-      const task = createTask('Malhar kettlebell');
-      expect(task).toHaveProperty('priority', 'medium');
-    });
-  });
+    describe('validatePriority', () => {
+        it('deve retornar true para prioridades válidas', () => {
+            expect(validatePriority('low')).toBe(true);
+            expect(validatePriority('medium')).toBe(true);
+            expect(validatePriority('high')).toBe(true);
+        });
 
-  describe('validatePriority', () => {
-    it('deve retornar true para prioridades válidas', () => {
-      expect(validatePriority('low')).toBe(true);
-      expect(validatePriority('medium')).toBe(true);
-      expect(validatePriority('high')).toBe(true);
+        it('deve retornar false para prioridades inválidas', () => {
+            expect(validatePriority('urgente')).toBe(false);
+            expect(validatePriority(null)).toBe(false);
+        });
     });
 
-    it('deve retornar false para prioridades inválidas', () => {
-      expect(validatePriority('urgente')).toBe(false);
-      expect(validatePriority(null)).toBe(false);
-    });
-  });
+    describe('filterByPriority', () => {
+        const mockTasks = [
+            { id: 1, title: 'Tarefa 1', completed: false, priority: 'high' },
+            { id: 2, title: 'Tarefa 2', completed: false, priority: 'low' },
+            { id: 3, title: 'Tarefa 3', completed: false, priority: 'high' },
+        ];
 
-  describe('filterByPriority', () => {
+        it('deve filtrar as tarefas corretamente pela prioridade informada', () => {
+            const result = filterByPriority(mockTasks, 'high');
+            expect(result).toHaveLength(2);
+            expect(result.every(t => t.priority === 'high')).toBe(true);
+        });
+
+        it('deve retornar array vazio se nenhuma tarefa corresponder à prioridade', () => {
+            const result = filterByPriority(mockTasks, 'medium');
+            expect(result).toHaveLength(0);
+        });
+    });
+});
+describe('Exercício 5 - Impedir Tarefas Duplicadas', () => {
     const mockTasks = [
-      { id: 1, title: 'Tarefa 1', completed: false, priority: 'high' },
-      { id: 2, title: 'Tarefa 2', completed: false, priority: 'low' },
-      { id: 3, title: 'Tarefa 3', completed: false, priority: 'high' },
+        { id: 1, title: 'Estudar Vitest', completed: false, priority: 'medium' }
     ];
 
-    it('deve filtrar as tarefas corretamente pela prioridade informada', () => {
-      const result = filterByPriority(mockTasks, 'high');
-      expect(result).toHaveLength(2);
-      expect(result.every(t => t.priority === 'high')).toBe(true);
+    describe('isDuplicate', () => {
+        it('deve retornar true se o título for idêntico', () => {
+            expect(isDuplicate(mockTasks, 'Estudar Vitest')).toBe(true);
+        });
+
+        it('deve retornar true mesmo com diferenças de case-insensitive e espaços extras', () => {
+            expect(isDuplicate(mockTasks, '  estudar vitest  ')).toBe(true);
+        });
+
+        it('deve retornar false se o título não existir na lista', () => {
+            expect(isDuplicate(mockTasks, 'Correr na Asa Norte')).toBe(false);
+        });
     });
 
-    it('deve retornar array vazio se nenhuma tarefa corresponder à prioridade', () => {
-      const result = filterByPriority(mockTasks, 'medium');
-      expect(result).toHaveLength(0);
+    describe('addTask com validação de duplicidade', () => {
+        it('deve lançar erro se tentar adicionar uma tarefa com título duplicado', () => {
+            expect(() => addTask(mockTasks, 'Estudar Vitest')).toThrow('Tarefa duplicada');
+        });
     });
-  });
 });
