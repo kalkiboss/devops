@@ -10,3 +10,5 @@ Thumbs.db
 .vscode/
 .idea/
 docker-introducao/api/db/dados-mysql/
+projeto-testes-swapi/node_modules/
+projeto-testes-swapi/coverage/
