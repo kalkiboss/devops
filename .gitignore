@@ -1,2 +1,12 @@
 node_modules/
 coverage/
+.vitest-percentage
+.log
+npm-debug.log
+yarn-debug.log
+yarn-error.log
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/
+docker-introducao/api/db/dados-mysql/
